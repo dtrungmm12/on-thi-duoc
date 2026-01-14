@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Dược Xã Hội</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .quiz-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h2 { color: #1a73e8; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .question { font-weight: bold; margin: 20px 0 10px; font-size: 1.1em; }
+        .options { list-style: none; padding: 0; }
+        .option { background: #f8f9fa; border: 1px solid #ddd; margin: 8px 0; padding: 12px; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .option:hover { background: #e8f0fe; border-color: #1a73e8; }
+        .option.selected { background: #1a73e8; color: white; border-color: #1a73e8; }
+        .controls { margin-top: 30px; display: flex; justify-content: space-between; }
+        button { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #next-btn { background: #1a73e8; color: white; }
+        #prev-btn { background: #6c757d; color: white; }
+        #result { display: none; text-align: center; }
+        .progress { color: #666; font-size: 0.9em; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="quiz">
+            <div class="progress" id="progress">Câu 1/35</div>
+            <div class="question" id="q-text">Đang tải câu hỏi...</div>
+            <ul class="options" id="q-options"></ul>
+            <div class="controls">
+                <button id="prev-btn" onclick="changeQ(-1)">Câu trước</button>
+                <button id="next-btn" onclick="changeQ(1)">Câu tiếp theo</button>
+            </div>
+        </div>
+        <div id="result">
+            <h2>Kết quả làm bài</h2>
+            <p id="score-text"></p>
+            <button onclick="location.reload()" style="background:#1a73e8; color:white">Làm lại từ đầu</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "Bộ quốc phòng thành lập Cục quân y vào năm nào?", o: ["1946", "1949", "1950", "1968"], c: 0 },
+            { q: "Tiểu ban dược thuộc Dân y do DS Hồ Thu đảm nhiệm không bao gồm bộ phận nào?", o: ["Phòng nghiên cứu dược liệu", "Củng cố lề lối làm việc", "Vận chuyển và tiếp tế", "Bào chế thuốc Bắc"], c: 1 },
+            { q: "Xưởng bào chế Nam Bộ 1957-1964 miền Nam do ai phụ trách?", o: ["DS Nguyễn Hữu Phi", "DS Võ Hữu Phi", "DS Quách Tích Hý", "DS Trương Vinh"], c: 0 },
+            { q: "Mỗi chiến khu 1946 có nơi chăm sóc sức khỏe gọi là gì?", o: ["Nha Quân dược", "Quân y vụ", "Ban bào chế tiếp tế", "Tiểu ban dược"], c: 1 },
+            { q: "Nha Quân Dược được thành lập vào năm nào?", o: ["1946", "1947", "1949", "1951"], c: 2 },
+            { q: "Các chiến khu phối hợp thành liên khu vào thời gian nào?", o: ["Đầu năm 1950", "Giữa năm 1950", "Cuối năm 1950", "Cuối năm 1951"], c: 0 },
+            { q: "Sự kiện Hiệp định Genève chia cắt đất nước diễn ra vào ngày nào?", o: ["23/09/1946", "23/09/1945", "20/07/1954", "20/07/1945"], c: 2 },
+            { q: "Xí nghiệp Dược phẩm 03 được thành lập ở đâu?", o: ["Hải Phòng", "Thanh Hóa", "Nghệ An", "Vinh"], c: 0 },
+            { q: "Chiến dịch Hồ Chí Minh diễn ra xuyên suốt bao nhiêu ngày đêm?", o: ["12 ngày", "30 ngày", "55 ngày", "68 ngày"], c: 2 },
+            { q: "Ngành Dược miền Bắc giai đoạn 1965-1975 đưa việc pha chế loại thuốc nào xuống tuyến huyện?", o: ["Dịch truyền", "Thuốc sát khuẩn", "Thuốc tim mạch", "Thuốc cảm sốt"], c: 1 }
+            // Lưu ý: Tôi đã liệt kê 10 câu mẫu, bạn có thể thêm các câu khác vào đây theo cấu trúc tương tự.
+        ];
+
+        let currentQ = 0;
+        let answers = new Array(quizData.length).fill(null);
+
+        function render() {
+            const data = quizData[currentQ];
+            document.getElementById('progress').innerText = `Câu ${currentQ + 1}/${quizData.length}`;
+            document.getElementById('q-text').innerText = data.q;
+            const optionsUl = document.getElementById('q-options');
+            optionsUl.innerHTML = "";
+            data.o.forEach((opt, i) => {
+                const li = document.createElement('li');
+                li.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+                li.innerText = opt;
+                li.onclick = () => { answers[currentQ] = i; render(); };
+                optionsUl.appendChild(li);
+            });
+            document.getElementById('prev-btn').style.display = currentQ === 0 ? 'none' : 'block';
+            document.getElementById('next-btn').innerText = currentQ === quizData.length -1 ? 'Nộp bài' : 'Câu tiếp theo';
+        }
+
+        function changeQ(step) {
+            if (step === 1 && currentQ === quizData.length - 1) {
+                showResult();
+                return;
+            }
+            currentQ += step;
+            render();
+        }
+
+        function showResult() {
+            let score = 0;
+            answers.forEach((ans, i) => { if(ans === quizData[i].c) score++; });
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('score-text').innerText = `Bạn đã hoàn thành bài thi với số câu đúng: ${score}/${quizData.length}`;
+        }
+
+        render();
+    </script>
+</body>
+</html>
